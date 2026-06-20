@@ -1,0 +1,31 @@
+package com.example.kmptemplate.core.network
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+
+/** 플랫폼별 Ktor 엔진 (Android: OkHttp / iOS: Darwin). */
+internal expect fun httpClientEngine(): HttpClientEngine
+
+fun createAppHttpClient(engine: HttpClientEngine = httpClientEngine()): HttpClient =
+    HttpClient(engine) {
+        install(ContentNegotiation) {
+            json(
+                Json {
+                    ignoreUnknownKeys = true
+                    explicitNulls = false
+                },
+            )
+        }
+        install(HttpTimeout) {
+            requestTimeoutMillis = 30_000
+        }
+        install(Logging) {
+            level = LogLevel.INFO
+        }
+    }
